@@ -24,5 +24,8 @@ python -m unittest -v test_compound_interest.py
 ## Deploy to Render
 This repository includes a `render.yaml` Blueprint:
 1. Push this repository to GitHub.
-2. In Render, choose **New + -> Blueprint** (or **Web Service**) and connect the GitHub repository.
-3. Render automatically reads `render.yaml` (`startCommand: python app.py`, `PORT` env binding).
+2. In Render, choose **New + -> Blueprint** and connect the GitHub repository (`render.yaml` sets `buildCommand: pip install -r requirements.txt`, `startCommand: python app.py`, and `healthCheckPath: /healthz`).
+3. If deploying manually as a **Web Service** instead of a Blueprint, set:
+   - **Build Command:** `pip install -r requirements.txt`
+   - **Start Command:** `python app.py`
+   - **Health Check Path:** `/healthz`
