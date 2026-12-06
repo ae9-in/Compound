@@ -1,0 +1,28 @@
+name: Keep Render Service Awake
+
+on:
+  schedule:
+    # Runs every 10 minutes to prevent Render's 15-minute idle spin-down
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping Render /healthz endpoint
+        env:
+          RENDER_URL: ${{ vars.RENDER_URL }}
+        run: |
+          if [ -z "$RENDER_URL" ]; then
+            echo "RENDER_URL repository variable is not set. Add it under Settings -> Secrets and variables -> Actions -> Variables."
+            exit 0
+          fi
+          TARGET="${RENDER_URL%/}"
+          case "$TARGET" in
+            */healthz) ;;
+            *) TARGET="${TARGET}/healthz" ;;
+          esac
+          echo "Pinging $TARGET..."
+          curl -fsS --max-time 30 "$TARGET"
+          echo ""

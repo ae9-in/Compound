@@ -2,6 +2,7 @@
 
 import math
 import unittest
+from unittest.mock import MagicMock, patch
 
 from app import _handle_calculate_payload
 from compound_interest import (
@@ -9,6 +10,7 @@ from compound_interest import (
     format_breakdown_table,
     format_result,
 )
+from pinger import normalize_health_url, ping_once, run_pinger
 
 
 class TestCompoundInterestCalculator(unittest.TestCase):
@@ -201,6 +203,31 @@ class TestCompoundInterestCalculator(unittest.TestCase):
         )
         self.assertAlmostEqual(data["final_balance"], 1647.01, places=2)
         self.assertEqual(len(data["breakdown"]), 10)
+
+    def test_pinger_url_normalization_and_validation(self) -> None:
+        self.assertEqual(
+            normalize_health_url("https://my-app.onrender.com"),
+            "https://my-app.onrender.com/healthz",
+        )
+        self.assertEqual(
+            normalize_health_url("https://my-app.onrender.com/healthz"),
+            "https://my-app.onrender.com/healthz",
+        )
+        with self.assertRaises(ValueError):
+            normalize_health_url("not-a-url")
+        with self.assertRaises(ValueError):
+            run_pinger("https://my-app.onrender.com", interval_seconds=0, once=True)
+
+    @patch("pinger.urlopen")
+    def test_pinger_once_success(self, mock_urlopen: MagicMock) -> None:
+        mock_resp = MagicMock()
+        mock_resp.status = 200
+        mock_resp.__enter__.return_value = mock_resp
+        mock_urlopen.return_value = mock_resp
+
+        ok, msg = ping_once("https://my-app.onrender.com")
+        self.assertTrue(ok)
+        self.assertIn("HTTP 200", msg)
 
 
 if __name__ == "__main__":

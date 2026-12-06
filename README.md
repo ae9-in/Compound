@@ -29,3 +29,16 @@ This repository includes a `render.yaml` Blueprint:
    - **Build Command:** `pip install -r requirements.txt`
    - **Start Command:** `python app.py`
    - **Health Check Path:** `/healthz`
+
+## Keep-Alive Pinger (Every 10 Minutes)
+Render free web services spin down after 15 minutes of inactivity. Two options are included:
+
+1. **GitHub Actions (cloud, runs 24/7):**
+   - In your GitHub repo, go to **Settings -> Secrets and variables -> Actions -> Variables**.
+   - Add a repository variable named `RENDER_URL` set to your Render URL (e.g., `https://compound-interest-calculator.onrender.com`).
+   - The workflow in `.github/workflows/keep-alive.yml` pings `/healthz` every 10 minutes (`*/10 * * * *`).
+2. **Standalone Python script:**
+   ```bash
+   python pinger.py https://your-app.onrender.com --interval 600
+   ```
+   *(Pass `--once` to send a single ping and exit.)*
